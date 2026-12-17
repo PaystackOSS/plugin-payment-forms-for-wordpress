@@ -19,15 +19,16 @@ class PHP_Version_Notice {
 	/**
 	 * First patched release per supported minor branch.
 	 *
-	 * CVE-2026-109618 / CVE-2026-109619; 8.1 and older are end of life with no fix.
+	 * PHP security releases of 17 December 2026; 8.1 and older are end of life with no fix.
 	 *
 	 * @var array
 	 */
 	const FIXED_PATCH = array(
-		'8.2' => 35,
-		'8.3' => 36,
-		'8.4' => 27,
-		'8.5' => 12,
+		'8.2' => 37,
+		'8.3' => 38,
+		'8.4' => 29,
+		'8.5' => 14,
+		'8.6' => 1,
 	);
 
 	/**
@@ -112,7 +113,7 @@ class PHP_Version_Notice {
 
 		return sprintf(
 			/* translators: 1: PHP version, 2: list of fixed PHP versions. */
-			esc_html__( 'Payment Forms for Paystack: this server runs PHP %1$s, which is affected by critical security vulnerabilities (CVE-2026-109618, CVE-2026-109619) that allow remote code execution. Ask your hosting provider to upgrade to PHP %2$s or later. If your host backports security fixes to older PHP builds, this warning may not apply.', 'pff-paystack' ),
+			esc_html__( 'Payment Forms for Paystack: this server runs PHP %1$s, which is missing critical PHP security fixes released on 17 December 2026 (including CVE-2026-151113 and CVE-2026-151070). Ask your hosting provider to upgrade to PHP %2$s or later. If your host backports security fixes to older PHP builds, this warning may not apply.', 'pff-paystack' ),
 			esc_html( PHP_VERSION ),
 			esc_html( implode( ', ', $fixed ) )
 		);
@@ -154,8 +155,8 @@ class PHP_Version_Notice {
 
 		return array(
 			'label'       => $affected
-				? esc_html__( 'PHP version has known critical vulnerabilities', 'pff-paystack' )
-				: esc_html__( 'PHP version is not affected by CVE-2026-109618 or CVE-2026-109619', 'pff-paystack' ),
+				? esc_html__( 'PHP version is missing critical security fixes', 'pff-paystack' )
+				: esc_html__( 'PHP version includes the December 2026 security fixes', 'pff-paystack' ),
 			'status'      => $status,
 			'badge'       => array(
 				'label' => esc_html__( 'Security', 'pff-paystack' ),
@@ -163,7 +164,7 @@ class PHP_Version_Notice {
 			),
 			'description' => '<p>' . ( $affected
 				? $this->message()
-				: esc_html__( 'This server\'s PHP version is not affected by CVE-2026-109618 or CVE-2026-109619.', 'pff-paystack' ) ) . '</p>',
+				: esc_html__( 'This server\'s PHP version includes the PHP security fixes released on 17 December 2026.', 'pff-paystack' ) ) . '</p>',
 			'actions'     => sprintf(
 				'<p><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></p>',
 				esc_url( 'https://www.php.net/supported-versions.php' ),
