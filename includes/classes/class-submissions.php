@@ -35,8 +35,19 @@ class Submissions {
 	 * @return void
 	 */
 	public function register_submissions_page() {
-		add_submenu_page( 'edit.php?post_type=paystack_form', esc_html__( 'Submissions', 'pff-paystack' ), esc_html__( 'Submissions', 'pff-paystack' ), self::get_capability(), 'submissions', [ $this, 'output_submissions_page' ] );
+		$page_title = esc_html__( 'Submissions', 'pff-paystack' );
+		$hook       = add_submenu_page( 'edit.php?post_type=paystack_form', $page_title, $page_title, self::get_capability(), 'submissions', array( $this, 'output_submissions_page' ) );
 		remove_submenu_page( 'edit.php?post_type=paystack_form', 'submissions' );
+
+		// WordPress cannot look up the title after the submenu entry is removed.
+		if ( $hook ) {
+			add_action(
+				'load-' . $hook,
+				static function () use ( $page_title ) {
+					$GLOBALS['title'] = $page_title;
+				}
+			);
+		}
 	}
 
 	/**
