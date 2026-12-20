@@ -155,8 +155,7 @@ class Submissions {
 			wp_die( esc_html__( 'Form not found.', 'pff-paystack' ), 404 );
 		}
 
-		$csv_output = '';
-		$currency   = get_post_meta( $form_id, '_currency', true );
+		$currency = get_post_meta( $form_id, '_currency', true );
 
 		if ( '' === $currency ) {
 			$currency = 'NGN';
@@ -165,29 +164,35 @@ class Submissions {
 		$all_data = $helpers->get_payments_by_id( $form_id );
 
 		if ( count( $all_data ) > 0 ) {
-			$header = $all_data[0];
-
-			$csv_output .= "#,";
-			$csv_output .= "Email,";
-			$csv_output .= "Amount,";
-			$csv_output .= "Date Paid,";
-			$csv_output .= "Reference,";
-
-			$new = json_decode( $header->metadata, true );
-			if ( ! is_array( $new ) ) {
-				$new = array();
-			}
-			if ( array_key_exists( 0, $new ) ) {
-				foreach ( $new as $item ) {
-					$display_name = is_array( $item ) && isset( $item['display_name'] ) ? $item['display_name'] : '';
-					$csv_output  .= $this->prep_csv_data( $display_name ) . ',';
+			// Forms can change between payments. Match duplicate labels by occurrence.
+			$columns = array();
+			$rows    = array();
+			foreach ( $all_data as $key => $payment ) {
+				$metadata     = json_decode( (string) $payment->metadata, true );
+				$rows[ $key ] = array();
+				if ( ! is_array( $metadata ) ) {
+					continue;
 				}
-			} elseif ( count( $new ) > 0 ) {
-				foreach ( $new as $key => $item ) {
-					$csv_output .= $this->prep_csv_data( $key ) . ',';
+
+				$is_list = array_key_exists( 0, $metadata );
+				$counts  = array();
+				foreach ( $metadata as $name => $item ) {
+					if ( $is_list ) {
+						$name = is_array( $item ) && isset( $item['display_name'] ) && is_scalar( $item['display_name'] ) ? (string) $item['display_name'] : '';
+						$item = is_array( $item ) && isset( $item['value'] ) ? $item['value'] : '';
+					}
+
+					$counts[ $name ]         = isset( $counts[ $name ] ) ? $counts[ $name ] + 1 : 1;
+					$column                  = $counts[ $name ] . ':' . $name;
+					$columns[ $column ]      = $name;
+					$rows[ $key ][ $column ] = $item;
 				}
 			}
 
+			$csv_output = '#,Email,Amount,Date Paid,Reference,';
+			foreach ( $columns as $name ) {
+				$csv_output .= $this->prep_csv_data( $name ) . ',';
+			}
 			$csv_output .= "\n";
 
 			foreach ( $all_data as $key => $dbdata ) {
@@ -200,19 +205,9 @@ class Submissions {
 				$csv_output .= $this->prep_csv_data( substr( (string) $dbdata->paid_at, 0, 10 ) ) . ',';
 				$csv_output .= $this->prep_csv_data( $txn_code ) . ',';
 
-				$new = json_decode( $dbdata->metadata, true );
-				if ( ! is_array( $new ) ) {
-					$new = array();
-				}
-				if ( array_key_exists( 0, $new ) ) {
-					foreach ( $new as $item ) {
-						$value       = is_array( $item ) && isset( $item['value'] ) ? $item['value'] : '';
-						$csv_output .= $this->prep_csv_data( $value ) . ',';
-					}
-				} elseif ( count( $new ) > 0 ) {
-					foreach ( $new as $item ) {
-						$csv_output .= $this->prep_csv_data( $item ) . ',';
-					}
+				foreach ( $columns as $column => $name ) {
+					$value       = isset( $rows[ $key ][ $column ] ) ? $rows[ $key ][ $column ] : '';
+					$csv_output .= $this->prep_csv_data( $value ) . ',';
 				}
 
 				$csv_output .= "\n";
