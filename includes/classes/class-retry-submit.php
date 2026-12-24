@@ -152,7 +152,7 @@ class Retry_Submit {
 			'quantity'           => $quantity,
 			'email'              => $this->retry_meta->email,
 			'name'               => $fullname,
-			'total'              => $this->retry_meta->amount * 100,
+			'total'              => round( (float) $this->retry_meta->amount * 100 ),
 			'custom_fields'      => $fixedmetadata,
 			'currency'           => $this->meta['currency'],
 			'subaccount'         => $subaccount,
