@@ -355,7 +355,7 @@ class Confirm_Payment {
 				if ( ! $this->is_amount_paid( $data ) ) {
 					$return = [
 						// translators: %1$s: currency, %2$s: formatted amount required
-						'message' => sprintf( esc_html__( 'Invalid amount Paid. Amount required is %1$s%2$s', 'pff-paystack' ), $this->meta['currency'], number_format( $this->oamount ) ),
+						'message' => sprintf( esc_html__( 'Invalid amount Paid. Amount required is %1$s%2$s', 'pff-paystack' ), $this->meta['currency'], number_format( (float) $this->oamount, 2 ) ),
 						'result' => 'failed',
 					];
 				} else {
@@ -390,7 +390,7 @@ class Confirm_Payment {
 	protected function is_amount_paid( $data ) {
 		$expected  = (int) round( (float) $this->oamount * 100 );
 		$paid      = (int) $data->amount;
-		$requested = isset( $data->requested_amount ) ? (int) $data->requested_amount : $paid;
+		$requested = ! empty( $data->requested_amount ) ? (int) $data->requested_amount : $paid;
 
 		return $requested === $expected && $paid >= $requested;
 	}

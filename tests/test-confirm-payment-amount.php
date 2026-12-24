@@ -32,7 +32,7 @@ class Testable_Confirm_Payment extends \paystack\payment_forms\Confirm_Payment {
 	}
 }
 
-define( 'EXPECTED', 33 );
+define( 'EXPECTED', 37 );
 
 // label, stored amount, verify data, expected result.
 $cases = array(
@@ -43,6 +43,8 @@ $cases = array(
 	array( 'amounts sent as strings', '100', array( 'amount' => '10153', 'requested_amount' => '10000' ), 'success' ),
 	array( 'no requested_amount, exact', '100', array( 'amount' => 10000 ), 'success' ),
 	array( 'null requested_amount, exact', '100', array( 'amount' => 10000, 'requested_amount' => null ), 'success' ),
+	array( 'zero requested_amount, exact', '100', array( 'amount' => 10000, 'requested_amount' => 0 ), 'success' ),
+	array( 'cents that floats cannot hold', '20.31', array( 'amount' => 2031, 'requested_amount' => 2031 ), 'success' ),
 	array( 'no requested_amount, more paid', '100', array( 'amount' => 10153 ), 'failed' ),
 	array( 'customer asked for less', '100', array( 'amount' => 5000, 'requested_amount' => 5000 ), 'failed' ),
 	array( 'less asked, fees reach the price', '100', array( 'amount' => 10000, 'requested_amount' => 9850 ), 'failed' ),
@@ -60,7 +62,7 @@ foreach ( $cases as $c ) {
 
 $wpdb   = new Fake_WPDB();
 $result = ( new Testable_Confirm_Payment() )->run( '1500', array( 'amount' => 5000, 'requested_amount' => 5000 ) );
-check( 'error is plain text', 'Invalid amount Paid. Amount required is NGN1,500', $result['message'] );
+check( 'error is plain text', 'Invalid amount Paid. Amount required is NGN1,500.00', $result['message'] );
 
 // Forms without a fixed price keep recording what was paid.
 foreach ( array( array( '0', array() ), array( '100', array( 'recur' => 'plan' ) ), array( '100', array( 'usevariableamount' => 1 ) ) ) as $c ) {
