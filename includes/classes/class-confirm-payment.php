@@ -352,10 +352,10 @@ class Confirm_Payment {
 					'result' => 'success',
 				];
 			} else {
-				if ( (int) $this->oamount !== (int) $amount_paid ) {
+				if ( ! $this->is_amount_paid( $data ) ) {
 					$return = [
 						// translators: %1$s: currency, %2$s: formatted amount required
-						'message' => sprintf( esc_html__( 'Invalid amount Paid. Amount required is %1$s<b>%2$s</b>', 'pff-paystack' ), $this->meta['currency'], number_format( $this->oamount ) ),
+						'message' => sprintf( esc_html__( 'Invalid amount Paid. Amount required is %1$s%2$s', 'pff-paystack' ), $this->meta['currency'], number_format( $this->oamount ) ),
 						'result' => 'failed',
 					];
 				} else {
@@ -376,6 +376,23 @@ class Confirm_Payment {
 			}
 		}
 		return $return;
+	}
+
+	/**
+	 * Checks that the payment covers the amount this record asked for.
+	 *
+	 * `amount` is above `requested_amount` when the Paystack account passes fees to the
+	 * customer, and below it for a partial debit.
+	 *
+	 * @param object $data The verified transaction.
+	 * @return boolean
+	 */
+	protected function is_amount_paid( $data ) {
+		$expected  = (int) round( (float) $this->oamount * 100 );
+		$paid      = (int) $data->amount;
+		$requested = isset( $data->requested_amount ) ? (int) $data->requested_amount : $paid;
+
+		return $requested === $expected && $paid >= $requested;
 	}
 
 	protected function maybe_create_subscription() {
